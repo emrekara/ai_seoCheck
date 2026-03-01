@@ -1,10 +1,8 @@
 #!/bin/bash
-# Plesk / Linux sunucuda: git pull sonrası build + servis yenileme.
+# Plesk / Linux sunucuda: build + servis yenileme (git pull ayrı yapılır).
 # Kullanım: ./deploy.sh  (chmod +x deploy.sh gerekir)
 set -e
 cd "$(dirname "$0")"
-echo ">>> git pull..."
-git pull
 echo ">>> backend pip install..."
 cd backend && .venv/bin/pip install -r requirements.txt -q && cd ..
 echo ">>> frontend build..."
