@@ -6,7 +6,7 @@ import {
 } from "../api";
 
 export function PageKeywordCheck() {
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState("https://www.fitchef.com.tr/");
   const [keywordInput, setKeywordInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,6 +123,59 @@ export function PageKeywordCheck() {
                   </tbody>
                 </table>
               </div>
+              {result.per_keyword.some((p) => p.contexts && Object.keys(p.contexts).length > 0) && (
+                <div style={{ marginTop: "1rem" }}>
+                  <h3>Bağlam ve anlamlılık</h3>
+                  <p className="text-muted" style={{ fontSize: "0.85rem", marginBottom: "0.75rem" }}>
+                    Kelimenin geçtiği bölümün kısa metni, kural tabanlı ve semantic anlamlılık değerlendirmesi.
+                  </p>
+                  {result.per_keyword.map((p, i) => {
+                    const ctx = p.contexts;
+                    if (!ctx || Object.keys(ctx).length === 0) return null;
+                    const labels: Record<string, string> = { title: "Title", meta: "Meta", h1: "H1", headings: "Başlıklar", body: "İçerik" };
+                    return (
+                      <div key={i} style={{ marginBottom: "1rem", padding: "0.75rem", background: "#f9fafb", borderRadius: 8, border: "1px solid #e5e7eb" }}>
+                        <strong style={{ display: "block", marginBottom: "0.5rem" }}>{p.keyword}</strong>
+                        {Object.entries(ctx).map(([key, val]) => {
+                          if (!val) return null;
+                          const m = val.meaningful;
+                          const displayLevel = m?.final_level ?? m?.rule_level ?? m?.level;
+                          const levelColor = displayLevel === "yüksek" ? "#059669" : displayLevel === "orta" ? "#d97706" : "#dc2626";
+                          const hasSemantic = typeof m?.semantic_score === "number";
+                          const semanticLevel = m?.semantic_level;
+                          const finalLevel = m?.final_level;
+                          const googleUyumu = finalLevel === "yüksek" ? "güçlü" : finalLevel === "orta" ? "orta" : finalLevel === "düşük" ? "zayıf" : null;
+                          return (
+                            <div key={key} style={{ fontSize: "0.9rem", marginBottom: "0.5rem" }}>
+                              <span style={{ fontWeight: 600, color: "#374151" }}>{labels[key] || key}:</span>{" "}
+                              <span style={{ color: "#4b5563" }}>{val.snippet || "—"}</span>
+                              {m && (
+                                <div style={{ marginTop: "0.25rem", marginLeft: "0.5rem", fontSize: "0.85rem" }}>
+                                  {displayLevel != null && (
+                                    <span style={{ color: levelColor, fontWeight: 600 }}>Anlamlılık: {displayLevel}</span>
+                                  )}
+                                  {hasSemantic && (
+                                    <>
+                                      {" · "}
+                                      <span style={{ color: "#4b5563" }}>Semantic skor: %{Math.round((m.semantic_score ?? 0) * 100)}</span>
+                                      {semanticLevel === "high" && <span style={{ marginLeft: "0.35rem" }}>🧠 Semantic güçlü</span>}
+                                      {semanticLevel === "low" && <span style={{ marginLeft: "0.35rem" }}>⚠️ Semantic zayıf</span>}
+                                    </>
+                                  )}
+                                  {googleUyumu != null && (
+                                    <span style={{ marginLeft: "0.5rem", color: "#374151" }}>Google uyumu: {googleUyumu}</span>
+                                  )}
+                                  <div style={{ marginTop: "0.15rem", color: "#6b7280" }}>{m.reason}</div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </>
           )}
           {result.recommendations.length > 0 && (

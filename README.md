@@ -46,6 +46,18 @@ Bu uygulama, web sitelerinin **SEO altyapısını** yerel crawler ve kural taban
 
 ## Yerel çalıştırma
 
+### Tek komutla başlatma (Windows)
+
+Backend ve frontend'i aynı anda başlatmak için proje kökünde:
+
+```bat
+run.bat
+```
+
+İki ayrı terminal penceresi açılır (Backend: 8000, Frontend: 5173). İlk kez çalıştırmadan önce backend'de `python -m venv .venv`, `pip install -r requirements.txt` ve frontend'de `npm install` yapılmış olmalı.
+
+---
+
 ### Backend
 
 ```bash

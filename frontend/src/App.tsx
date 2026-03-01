@@ -33,7 +33,7 @@ export default function App() {
   const [structureCrawlJobId, setStructureCrawlJobId] = useState<number | null>(null);
   const [templateCrawlJobId, setTemplateCrawlJobId] = useState<number | null>(null);
   const [changesUrl, setChangesUrl] = useState("");
-  const [lastSiteUrl, setLastSiteUrl] = useState("");
+  const [lastSiteUrl, setLastSiteUrl] = useState("https://www.fitchef.com.tr/");
 
   return (
     <div>

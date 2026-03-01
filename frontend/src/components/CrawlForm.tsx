@@ -6,7 +6,7 @@ interface Props {
 }
 
 export function CrawlForm({ onStarted }: Props) {
-  const [siteUrl, setSiteUrl] = useState("");
+  const [siteUrl, setSiteUrl] = useState("https://www.fitchef.com.tr/");
   const [maxPages, setMaxPages] = useState(500);
   const [maxDepth, setMaxDepth] = useState(5);
   const [respectRobots, setRespectRobots] = useState(true);

@@ -7,9 +7,10 @@ interface Props {
 }
 
 export function KeywordsAnalyzeForm({ defaultSiteUrl, onStarted }: Props) {
-  const [siteUrl, setSiteUrl] = useState(defaultSiteUrl);
+  const [siteUrl, setSiteUrl] = useState(defaultSiteUrl || "https://www.fitchef.com.tr/");
   useEffect(() => {
     if (defaultSiteUrl) setSiteUrl(defaultSiteUrl);
+    else setSiteUrl("https://www.fitchef.com.tr/");
   }, [defaultSiteUrl]);
   const [keywordInput, setKeywordInput] = useState("");
   const [loading, setLoading] = useState(false);

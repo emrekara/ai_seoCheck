@@ -6,7 +6,7 @@ interface Props {
 }
 
 export function SiteAnalyzeForm({ onStarted }: Props) {
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState("https://www.fitchef.com.tr/");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

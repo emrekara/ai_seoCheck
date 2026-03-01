@@ -8,6 +8,7 @@ from app.services.url_utils import normalize_domain, normalize_root_url
 from app.services.serp import fetch_serp_top_100, find_domain_in_serp
 from app.services.crawler import crawl_single_page
 from app.services.keyword_page_strategy import build_keyword_page_strategy
+from app.services.google_selection_score import build_google_selection_score
 
 
 def _path_or_home(url: str, root_url: str) -> str:
@@ -38,6 +39,7 @@ async def build_keyword_report(site_url: str, keywords: list[str]) -> dict:
 
     for kw in keywords:
         page_strategy_result: dict = {}
+        google_selection: dict = {}
         entries = await fetch_serp_top_100(kw)
         if not entries:
             result["by_keyword"][kw] = {
@@ -49,6 +51,7 @@ async def build_keyword_report(site_url: str, keywords: list[str]) -> dict:
                 "todo": ["SERP API anahtarı ekledikten sonra tekrar analiz edin."],
                 "competitors_preview": [],
                 "page_strategy": {},
+                "google_selection": {},
             }
             continue
 
@@ -112,8 +115,13 @@ async def build_keyword_report(site_url: str, keywords: list[str]) -> dict:
                         ranking_url=best_url,
                         page_seo_data=page_seo_dict,
                     )
+                    try:
+                        google_selection = build_google_selection_score(page_data=pd, keyword=kw)
+                    except Exception:
+                        google_selection = {}
             except Exception:
                 page_strategy_result = {}
+                google_selection = {}
         else:
             done.append(f"'{kw}' kelimesinde şu an ilk 100'de görünmüyorsunuz.")
             todo.append(f"\"{kw}\" için hedef sayfada (tercihen anasayfa veya ilgili kategori): <title> içinde bu kelimeyi kullanın.")
@@ -138,5 +146,6 @@ async def build_keyword_report(site_url: str, keywords: list[str]) -> dict:
             "competitors_preview": competitors_preview,
         }
         kw_payload["page_strategy"] = page_strategy_result
+        kw_payload["google_selection"] = google_selection
         result["by_keyword"][kw] = kw_payload
     return result

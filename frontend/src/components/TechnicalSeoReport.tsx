@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getTechnicalSeoResult, type TechnicalSeoJobResponse } from "../api";
 
 interface Props {
@@ -10,21 +10,33 @@ const POLL_INTERVAL_MS = 3000;
 export function TechnicalSeoReport({ jobId }: Props) {
   const [data, setData] = useState<TechnicalSeoJobResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const effectVersionRef = useRef(0);
 
   useEffect(() => {
+    effectVersionRef.current += 1;
+    const myVersion = effectVersionRef.current;
     let cancelled = false;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
     async function poll() {
       try {
         const res = await getTechnicalSeoResult(jobId);
-        if (!cancelled) setData(res);
+        if (cancelled || myVersion !== effectVersionRef.current) return;
+        setData(res);
         if (res.status === "completed" || res.status === "failed") return;
-        setTimeout(poll, POLL_INTERVAL_MS);
+        timeoutId = setTimeout(poll, POLL_INTERVAL_MS);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Yüklenemedi.");
+        if (!cancelled && myVersion === effectVersionRef.current) setError(err instanceof Error ? err.message : "Yüklenemedi.");
       }
     }
-    poll();
-    return () => { cancelled = true; };
+    const deferredId = setTimeout(() => {
+      if (myVersion !== effectVersionRef.current) return;
+      poll();
+    }, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(deferredId);
+      if (timeoutId !== null) clearTimeout(timeoutId);
+    };
   }, [jobId]);
 
   if (error) return <p className="status-error">Hata: {error}</p>;

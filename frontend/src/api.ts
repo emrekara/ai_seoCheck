@@ -272,6 +272,19 @@ export interface PageStrategy {
   quick_wins?: string[];
 }
 
+/** Google Selection Score: kural tabanlı "Google bu sayfayı neden seçer?" skoru. */
+export interface GoogleSelectionScore {
+  selection_score: number;
+  intent_match_score: number;
+  keyword_relevance_score: number;
+  content_depth_score: number;
+  structure_quality_score: number;
+  internal_authority_score: number;
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+}
+
 export interface KeywordAnalysisResult {
   by_keyword?: Record<string, {
     positions: number[];
@@ -282,6 +295,7 @@ export interface KeywordAnalysisResult {
     todo: string[];
     competitors_preview?: Array<{ position: number; domain: string; title?: string }>;
     page_strategy?: PageStrategy;
+    google_selection?: GoogleSelectionScore;
   }>;
 }
 
@@ -293,6 +307,28 @@ export interface PageKeywordCheckSummary {
   by_placement?: { in_title: number; in_meta: number; in_h1: number; in_headings: number; in_body: number };
 }
 
+/** Kelimenin geçtiği bölümün anlamlılık değerlendirmesi (kural + semantic). */
+export interface PageKeywordMeaningful {
+  reason: string;
+  /** Kural tabanlı level (mevcut mantık). */
+  rule_level?: "yüksek" | "orta" | "düşük";
+  /** Semantic benzerlik seviyesi. */
+  semantic_level?: "high" | "medium" | "low";
+  /** Birleşik sonuç (0.7 semantic + 0.3 kural). */
+  final_level?: "yüksek" | "orta" | "düşük";
+  /** Geriye uyum: eski API'de sadece level/reason vardı. */
+  level?: "yüksek" | "orta" | "düşük";
+  rule_score?: number;
+  semantic_score?: number;
+  final_score?: number;
+}
+
+/** Kelimenin bir alandaki bağlamı: snippet + anlamlılık. */
+export interface PageKeywordContext {
+  snippet: string;
+  meaningful: PageKeywordMeaningful;
+}
+
 export interface PageKeywordPerKeyword {
   keyword: string;
   in_title: boolean;
@@ -301,6 +337,8 @@ export interface PageKeywordPerKeyword {
   in_headings: boolean;
   in_body: boolean;
   status: "tam" | "kısmi" | "yok";
+  /** Kelimenin geçtiği alanlara göre bağlam ve anlamlılık (sadece geçtiği alanlar dolu). */
+  contexts?: Partial<Record<"title" | "meta" | "h1" | "headings" | "body", PageKeywordContext>>;
 }
 
 export interface PageKeywordRecommendation {
