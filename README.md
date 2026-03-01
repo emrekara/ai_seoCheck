@@ -191,3 +191,13 @@ python -m pytest tests/ -v
 
 - Unit: URL normalizasyonu, robots parse, sitemap parse.
 - Integration: Crawl POST/GET akışı (mock).
+
+---
+
+## Canlıya alma (Plesk subdomain)
+
+Plesk üzerinde subdomain ile yayına almak ve `git pull` sonrası çalışmaya devam etmesi için:
+
+- **Rehber:** [docs/DEPLOYMENT_PLESK.md](docs/DEPLOYMENT_PLESK.md)
+- **Docker (önerilen):** Plesk’te **Docker Proxy Rules** ile tek komut: `docker compose up -d --build`. Subdomain’i `http://127.0.0.1:5173` (frontend container) hedefine yönlendirin. Güncelleme: `./deploy-docker.sh` veya `git pull && docker compose up -d --build`.
+- **Manuel:** Subdomain root → `frontend/dist`, `/api` → backend proxy; güncelleme: `./deploy.sh` (pull + build + systemd restart).
