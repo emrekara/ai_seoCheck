@@ -1,0 +1,27 @@
+# Ortam ve gizliler (API anahtarları burada tutulur, repoya eklenmez)
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.eggs/
+
+# Veritabanı
+*.db
+*.sqlite3
+backend/data/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+
+# IDE / OS
+.idea/
+.vscode/
+*.log
+.DS_Store

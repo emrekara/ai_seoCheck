@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./data/seo_analysis.db
+      - REDIS_URL=redis://redis:6379/0
+      - PAGESPEED_API_KEY=${PAGESPEED_API_KEY:-}
+      - SERP_API_KEY=${SERP_API_KEY:-}
+    volumes:
+      - backend_data:/app/data
+    depends_on:
+      - redis
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./data/seo_analysis.db
+      - REDIS_URL=redis://redis:6379/0
+      - PAGESPEED_API_KEY=${PAGESPEED_API_KEY:-}
+      - SERP_API_KEY=${SERP_API_KEY:-}
+    volumes:
+      - backend_data:/app/data
+    depends_on:
+      - redis
+      - backend
+    command: celery -A app.worker worker --loglevel=info
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  backend_data:
+  redis_data:
